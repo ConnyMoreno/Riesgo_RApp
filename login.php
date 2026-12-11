@@ -31,7 +31,9 @@ if ($identificador === '' || strlen($identificador) > 400 || $contrasenaIngresad
 require_once __DIR__ . '/conexion.php';
 try {
     $consulta = $conexion->prepare(
-        'SELECT u.id_usuario, u.identificador_usuario, u.contrasena_hash, r.nombre_rol
+        'SELECT u.id_usuario, u.identificador_usuario,
+        u.contrasena_hash, r.nombre_rol,
+        u.nombre_apellido, u.correo_electronico
          FROM public.usuarios u JOIN public.roles r ON r.id_rol = u.id_rol
          WHERE u.identificador_usuario = :identificador
          OR LOWER(u.correo_electronico) = :correo
@@ -62,10 +64,12 @@ try {
         'mensaje' => 'Inicio de sesion exitoso.',
         'token' => $token,
         'usuario' => [
-            'idUsuario' => (int)$usuario['id_usuario'],
-            'identificadorUsuario' => $usuario['identificador_usuario'],
-            'rolUsuario' => $usuario['nombre_rol']
-        ]
+    'idUsuario' => (int)$usuario['id_usuario'],
+    'identificadorUsuario' => $usuario['identificador_usuario'],
+    'rolUsuario' => $usuario['nombre_rol'],
+    'nombreApellido' => $usuario['nombre_apellido'] ?? '',
+    'correoElectronico' => $usuario['correo_electronico'] ?? ''
+]
     ]);
 } catch (Throwable $e) {
     error_log('ERROR LOGIN: ' . $e->getMessage());
